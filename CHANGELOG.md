@@ -1,6 +1,7 @@
 # Changelog
 
 ## 9.0
+- **The Australian UHF CB build fits again** (`WX_AU_CB=1 sh src/build.sh`): it leaves out the four games (Pac-Man, Tetris, Snake, Flappy) to make room, and GitHub Actions now builds it and runs its test. The release and pager builds are unchanged.
 - **The two side buttons have changed places.** The top one (the first under the talk button) now switches channels and VFO, and opens the channel menu when held. The lower one turns the FM radio on and off. A button you gave another job in Studio keeps that job, and Studio has a new job, Channels / VFO, if you want the switch back on the lower button.
 - **DCS fixed, sending and receiving (#70, #44).**
   - **Sending:** on radios with the 4829 chip, codes went out inverted and with a chip setting that could drop the voice, so other radios and repeaters stayed shut or heard a carrier with no speech. DCS is now set up exactly as Baofeng's own firmware does it, at the radio's own calibrated level.

@@ -401,6 +401,12 @@ static const uint8_t rf_init_seq[] = {      /* register, value high, value low *
 #ifndef WX_PAGER                                   /* 8.5b: the POCSAG pager (contributed, issue #12/#13): off unless built with WX_PAGER=1 */
 #define WX_PAGER 0
 #endif
+#ifndef WX_GAMES                                   /* 9.0: Snake and Flappy; the AU CB build leaves every game out (room) */
+#define WX_GAMES (!WX_AU_CB)
+#endif
+#ifndef WX_BIG_GAMES                               /* 9.0: Pac-Man and Tetris; also left out of the pager build */
+#define WX_BIG_GAMES (WX_GAMES && !WX_PAGER)
+#endif
 
 /* ---- small helpers ----------------------------------------------------------------------- */
 /* The core has no divide instruction and there is no library: plain long division. */
@@ -5702,6 +5708,7 @@ static void wp_key(uint32_t k)
     }
 }
 
+#if WX_GAMES                                       /* 9.0: the AU CB build leaves out every game (room) */
 static void game_over(void)
 {
     text_c(&F_MED, 140, " GAME OVER  OK ", C_TEXT, C_RED);
@@ -5830,7 +5837,7 @@ static void sn_key(uint32_t k)
 /* ---- Pac-Man: 19 x 21 maze of 12-pixel tiles, three ghosts --------------------------------------------
    The maze is stored as its left half (columns 0-9, column 9 the middle) and mirrored. '#' wall, '.' dot,
    'o' power pill, '-' the ghost-house door (ghosts only), ' ' empty. Row 9 wraps round at the sides. */
-#if !WX_PAGER                                      /* 9.0: the pager build leaves out Pac-Man too (room) */
+#if WX_BIG_GAMES                                   /* 9.0: the pager build leaves out Pac-Man too (room) */
 #define PM_W 19u
 #define PM_H 21u
 static const char pm_map[PM_H][11] = {
@@ -6179,7 +6186,7 @@ static void fl_key(uint32_t k)
     }
 }
 
-#if !WX_PAGER
+#if WX_BIG_GAMES
 /* ---- Tetris: 10 x 20 well of 13-pixel cells. P1/P2 or 4/6 move, Up/2/OK turn, Down/8 drop. ------------ */
 #define TR_X 10u
 #define TR_Y 32u
@@ -6356,6 +6363,7 @@ static void tr_key(uint32_t k)
 }
 
 #endif
+#endif /* WX_GAMES */
 
 /* ---- speech: a very small formant voice ------------------------------------------------------------
    Text is turned into phonemes with a short word list and letter rules, and each phoneme into sound:
@@ -9355,14 +9363,19 @@ static const uint8_t order0[] = {
 #if WX_PAGER
     25, /* Pager takes Tetris's place in this build. */
 #endif
-#if !WX_PAGER
+#if WX_BIG_GAMES
     16,
 #endif
+#if WX_GAMES
     10,
-#if !WX_PAGER
+#endif
+#if WX_BIG_GAMES
     14,
 #endif
-    12, 9, 11, 15, 22, 23, 24
+#if WX_GAMES
+    12,
+#endif
+    9, 11, 15, 22, 23, 24
 };
 /* 8.3: the grid holds only the apps the build keeps (no copy in memory: there is no room left there). */
 static uint32_t vis(uint32_t i)                    /* app at visible place i (i = array size: the count) */
@@ -9505,15 +9518,19 @@ static void apps_launch(uint32_t i)
         menu_draw();
         break;
     case 9: rg_open(); break;
+#if WX_GAMES
     case 10: fl_open(); break;
+#endif
     case 11: wp_open(); break;
+#if WX_GAMES
     case 12: sn_open(); break;
+#endif
     case 13: t_open(); break;
-#if !WX_PAGER
+#if WX_BIG_GAMES
     case 14: tr_open(); break;
 #endif
     case 15: dt_open(); break;
-#if !WX_PAGER
+#if WX_BIG_GAMES
     case 16: pm_open(); break;
 #endif
     case 17: st_open(); break;
@@ -11043,13 +11060,15 @@ static void on_key(uint32_t k)
     if (in_menu >= SCR_RANGE) {
         if (in_menu == SCR_RANGE) rg_key(k);
         else if (in_menu == SCR_WPT) wp_key(k);
+#if WX_GAMES
         else if (in_menu == SCR_SNAKE) sn_key(k);
-#if !WX_PAGER
+#if WX_BIG_GAMES
         else if (in_menu == SCR_PAC) pm_key(k);
 #endif
         else if (in_menu == SCR_FLAP) fl_key(k);
-#if !WX_PAGER
+#if WX_BIG_GAMES
         else if (in_menu == SCR_TET) tr_key(k);
+#endif
 #endif
         else if (in_menu == SCR_DTMF) dt_key(k);
         else if (in_menu == SCR_SAT) st_key(k);
@@ -11998,17 +12017,19 @@ void main_c(void)
                 }
             }
         }
+#if WX_GAMES
         if (in_menu == SCR_SNAKE)
             sn_tick();
-#if !WX_PAGER
+#if WX_BIG_GAMES
         if (in_menu == SCR_PAC)
             pm_tick();
 #endif
         if (in_menu == SCR_FLAP)
             fl_tick();
-#if !WX_PAGER
+#if WX_BIG_GAMES
         if (in_menu == SCR_TET)
             tr_tick();
+#endif
 #endif
         bt_tick();
         if (nb_left && !--nb_left && in_menu == SCR_HOME)

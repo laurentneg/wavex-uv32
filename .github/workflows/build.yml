@@ -23,6 +23,8 @@ jobs:
           path: src/wavex-uv32.bin
       - name: Test POCSAG decoder
         run: cc -Wall -Wextra -Werror tests/test_pocsag_rx.c -o /tmp/test-pocsag && /tmp/test-pocsag
+      - name: Test AU CB channel rules
+        run: cc -Wall -Wextra -Werror tests/test_au_cb.c -o /tmp/test-au-cb && /tmp/test-au-cb
       - name: Build pager variant
         env:
           WX_PAGER: 1
@@ -30,4 +32,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: wavex-uv32-pager
+          path: src/wavex-uv32.bin
+      - name: Build AU CB variant
+        env:
+          WX_AU_CB: 1
+        run: sh src/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wavex-uv32-au-cb
           path: src/wavex-uv32.bin
